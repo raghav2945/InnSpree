@@ -1,0 +1,11 @@
+# Local secrets and environment files
+secrets.local.json
+.env
+.env.local
+.env.*
+!.env.example
+
+# OS/editor noise
+.DS_Store
+.idea/
+twilio_2FA_recovery_code.txt

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Manager - StayEasy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #25d366;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .menu-list {
+            margin-top: 30px;
+        }
+
+        .menu-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .menu-item.unavailable {
+            opacity: 0.6;
+            border-left-color: #ccc;
+        }
+
+        .menu-item-info h3 {
+            font-size: 16px;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .menu-item-info p {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .menu-item-price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+            margin-right: 20px;
+        }
+
+        .menu-item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .badge-success {
+            background: #d4f4dd;
+            color: #25d366;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #ffc107;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4f4dd;
+            color: #1e7e34;
+            border: 1px solid #25d366;
+        }
+
+        .alert-error {
+            background: #ffe6e6;
+            color: #c92a2a;
+            border: 1px solid #ff6b6b;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ Menu Manager</h1>
+            <p>Manage your hotel's room service menu</p>
+        </div>
+
+        <div id="alert" style="display: none;"></div>
+
+        <!-- Add New Item Form -->
+        <div class="card">
+            <h2 style="margin-bottom: 20px; color: #333;">Add New Menu Item</h2>
+            <form id="addItemForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Item Name *</label>
+                        <input type="text" id="itemName" required placeholder="e.g., Veg Biryani">
+                    </div>
+                    <div class="form-group">
+                        <label>Price (₹) *</label>
+                        <input type="number" id="itemPrice" required placeholder="180">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="itemCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="Snacks">Snacks</option>
+                            <option value="Main Course">Main Course</option>
+                            <option value="Beverages">Beverages</option>
+                            <option value="Desserts">Desserts</option>
+                            <option value="Breakfast">Breakfast</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Image URL (Optional)</label>
+                        <input type="url" id="itemImage" placeholder="https://example.com/image.jpg">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="itemDescription" placeholder="Describe your dish..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">➕ Add Item to Menu</button>
+            </form>
+        </div>
+
+        <!-- Current Menu -->
+        <div class="card">
+            <h2 style="margin-bottom: 20px; color: #333;">Current Menu</h2>
+            <div id="menuList" class="menu-list">
+                <div class="loading">Loading menu...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+
+const CONFIG = {
+        BACKEND_URL: 'https://script.google.com/macros/s/AKfycbyvfEFkvw_heO1SDTEriVAFkmChcArgcTwx1Q5DAcTVFrcHuxAOVvihXzPwzqmSjpAh/exec',
+        HOTEL_ID: 'H001',
+        API_KEY: 'StayEasy_2024_Secret_Key_xyz789',
+        REFRESH_INTERVAL: 30000
+    };
+
+        // Load menu on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadMenu();
+        });
+
+        // Add item form submission
+        document.getElementById('addItemForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const itemData = {
+                action: 'add_menu_item',
+                api_key: CONFIG.API_KEY,
+                hotel_id: CONFIG.HOTEL_ID,
+                item_name: document.getElementById('itemName').value,
+                price: parseFloat(document.getElementById('itemPrice').value),
+                category: document.getElementById('itemCategory').value,
+                description: document.getElementById('itemDescription').value,
+                image_url: document.getElementById('itemImage').value
+            };
+            
+            try {
+                const response = await fetch(CONFIG.BACKEND_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(itemData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Menu item added successfully!', 'success');
+                    document.getElementById('addItemForm').reset();
+                    loadMenu();
+                } else {
+                    showAlert('Error adding item: ' + (result.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error connecting to server', 'error');
+            }
+        });
+
+        // Load menu from backend
+        async function loadMenu() {
+            const menuList = document.getElementById('menuList');
+            
+            try {
+                const response = await fetch(`${CONFIG.BACKEND_URL}?action=get_menu&hotel_id=${CONFIG.HOTEL_ID}&api_key=${CONFIG.API_KEY}`);
+                const data = await response.json();
+                
+                if (data.success && data.menu.length > 0) {
+                    menuList.innerHTML = data.menu.map(item => `
+                        <div class="menu-item ${!item.available ? 'unavailable' : ''}">
+                            <div class="menu-item-info">
+                                <h3>
+                                    ${item.item_name}
+                                    <span class="badge ${item.available ? 'badge-success' : 'badge-warning'}">
+                                        ${item.available ? 'Available' : 'Unavailable'}
+                                    </span>
+                                </h3>
+                                <p><strong>Category:</strong> ${item.category}</p>
+                                ${item.description ? `<p>${item.description}</p>` : ''}
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 20px;">
+                                <div class="menu-item-price">₹${item.price}</div>
+                                <div class="menu-item-actions">
+                                    <button class="btn ${item.available ? 'btn-danger' : 'btn-success'}" 
+                                            onclick="toggleAvailability('${item.item_id}', ${!item.available})"
+                                            style="padding: 8px 16px; font-size: 12px;">
+                                        ${item.available ? 'Mark Unavailable' : 'Mark Available'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    menuList.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">No menu items yet. Add your first item above!</p>';
+                }
+            } catch (error) {
+                console.error('Error loading menu:', error);
+                menuList.innerHTML = '<p style="text-align: center; color: #ff6b6b; padding: 40px;">Error loading menu. Please check your backend URL.</p>';
+            }
+        }
+
+        // Toggle item availability
+        async function toggleAvailability(itemId, available) {
+            try {
+                const response = await fetch(CONFIG.BACKEND_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'update_menu_item',
+                        api_key: CONFIG.API_KEY,
+                        item_id: itemId,
+                        available: available
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Item updated successfully!', 'success');
+                    loadMenu();
+                } else {
+                    showAlert('Error updating item', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error connecting to server', 'error');
+            }
+        }
+
+        // Show alert message
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alert.style.display = 'block';
+            
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
